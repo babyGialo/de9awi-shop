@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>de9awi — Shop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode.js@1.0.0/lib/qrcode.min.js"></script>
+</head>
+<body>
+
+  <div class="container">
+    <h1>de9awi</h1>
+    <p>Instant delivery after payment</p>
+
+    <!-- ITEMS -->
+    <div class="item" data-name="Redotpay Account" data-price="$50">
+      <h3>Redotpay Account</h3>
+      <p>Full access</p>
+      <div class="price">$50 USD</div>
+      <button onclick="pay(this,'crypto')">Crypto</button>
+      <button onclick="pay(this,'paypal')">PayPal</button>
+      <button onclick="pay(this,'virement')">Virement</button>
+    </div>
+
+    <div class="item" data-name="Visa/Mastercard" data-price="€60">
+      <h3>Card Visa/Mastercard</h3>
+      <p>500€ / 700€</p>
+      <div class="price">€60</div>
+      <button onclick="pay(this,'crypto')">Crypto</button>
+      <button onclick="pay(this,'paypal')">PayPal</button>
+      <button onclick="pay(this,'virement')">Virement</button>
+    </div>
+
+    <div class="item" data-name="Mystery Key" data-price="$25">
+      <h3>Mystery Vault Key</h3>
+      <p>Random premium</p>
+      <div class="price">$25 USD</div>
+      <button onclick="pay(this,'crypto')">Crypto</button>
+      <button onclick="pay(this,'paypal')">PayPal</button>
+      <button onclick="pay(this,'virement')">Virement</button>
+    </div>
+
+    <!-- MODAL -->
+    <div id="modal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()">×</span>
+        <h3 id="modal-title"></h3>
+        <div id="qr"></div>
+        <p id="info"></p>
+        <button onclick="copy()">Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEBHOOK = "https://discord.com/api/webhooks/1434127768655892592/xjmsrqRlz_285aVCv7Gj7bvT1AbPZH7QJafG13EWtLBX-qmPap8sSltWA-KpqMjF8HVp";
+    const CRYPTO = "TC8tE3S2fjdfQif7pnroViDPi7o8DKkvix";
+    const PAYPAL = "nirabbix23@gmail.com";
+    const VIREMENT = "IBAN: LT513500010018410685\nName: Lahcene Bensalem";
+
+    // Notify on visit
+    fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      embeds: [{ title: "New Visitor", description: `IP: ${navigator.ip || 'unknown'}\nTime: ${new Date()}`, color: 3447003 }]
+    })}).catch(() => {});
+
+    function pay(btn, method) {
+      const item = btn.parentElement;
+      const name = item.dataset.name;
+      const price = item.dataset.price;
+
+      // Notify payment click
+      fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        embeds: [{ title: "Payment Clicked", description: `${name} - ${price}\nMethod: ${method.toUpperCase()}`, color: 15158332 }]
+      })});
+
+      document.getElementById("modal-title").textContent = `${name} - ${price}`;
+      const info = document.getElementById("info");
+      const qr = document.getElementById("qr");
+      qr.innerHTML = "";
+
+      if (method === 'crypto') {
+        info.textContent = `Send to:\n${CRYPTO}`;
+        new QRCode(qr, { text: CRYPTO, width: 200, height: 200 });
+      } else if (method === 'paypal') {
+        info.textContent = `Send to:\n${PAYPAL}`;
+      } else {
+        info.textContent = VIREMENT;
+      }
+
+      document.getElementById("modal").style.display = "block";
+    }
+
+    function closeModal() {
+      document.getElementById("modal").style.display = "none";
+    }
+
+    function copy() {
+      const text = document.getElementById("info").textContent;
+      navigator.clipboard.writeText(text);
+      alert("Copied!");
+    }
+
+    // Close modal on click outside
+    window.onclick = e => { if (e.target == document.getElementById("modal")) closeModal(); };
+  </script>
+</body>
+</html>
